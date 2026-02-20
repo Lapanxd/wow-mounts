@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Montures WoW - Mamytwink</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .stats {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .filters {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .search-bar {
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1em;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-input::placeholder {
+            color: #999;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        select:hover {
+            border-color: #667eea;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .reset-filters {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            align-self: flex-end;
+        }
+
+        .reset-filters:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .mounts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .mount-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .mount-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+        }
+
+        .mount-image-container {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .mount-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .mount-icon {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            width: 56px;
+            height: 56px;
+            border-radius: 8px;
+            border: 3px solid white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            background: #1a1a1a;
+            object-fit: cover;
+        }
+
+        .mount-content {
+            padding: 20px;
+        }
+
+        .mount-name {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .mount-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-type {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .badge-difficulty {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .badge-extension {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .mount-description {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .pagination {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pagination button {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: #667eea;
+            color: white;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .pagination button.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .pagination span {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .no-results {
+            background: white;
+            padding: 60px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            text-align: center;
+            color: #999;
+            font-size: 1.2em;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: white;
+            font-size: 1.5em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🐴 Montures World of Warcraft</h1>
+            <div class="stats">
+                <span id="total-mounts">Chargement...</span>
+            </div>
+        </header>
+
+        <div class="filters">
+            <div class="search-bar">
+                <input
+                    type="text"
+                    id="search-input"
+                    class="search-input"
+                    placeholder="🔍 Rechercher une monture par nom..."
+                    oninput="applyFilters()"
+                >
+            </div>
+
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label for="filter-type">Type</label>
+                    <select id="filter-type">
+                        <option value="">Tous les types</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filter-difficulty">Difficulté</label>
+                    <select id="filter-difficulty">
+                        <option value="">Toutes les difficultés</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filter-extension">Extension</label>
+                    <select id="filter-extension">
+                        <option value="">Toutes les extensions</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>&nbsp;</label>
+                    <button class="reset-filters" onclick="resetFilters()">Réinitialiser</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mounts-container">
+            <div class="loading">Chargement des montures...</div>
+        </div>
+
+        <div id="pagination" class="pagination" style="display: none;"></div>
+    </div>
+
+    <script>
+        let allMounts = [];
+        let filteredMounts = [];
+        let currentPage = 1;
+        const mountsPerPage = 12;
+
+        // Charger le JSON
+        async function loadMounts() {
+            try {
+                const response = await fetch('montures.json');
+                allMounts = await response.json();
+                filteredMounts = [...allMounts];
+
+                populateFilters();
+                updateStats();
+                displayMounts();
+            } catch (error) {
+                document.getElementById('mounts-container').innerHTML =
+                    '<div class="no-results">❌ Erreur de chargement du fichier JSON</div>';
+                console.error('Erreur:', error);
+            }
+        }
+
+        // Remplir les filtres avec les valeurs uniques
+        function populateFilters() {
+            const types = [...new Set(allMounts.map(m => m.type).filter(Boolean))];
+            const difficulties = [...new Set(allMounts.map(m => m.difficulte).filter(Boolean))];
+            const extensions = [...new Set(allMounts.map(m => m.extension).filter(Boolean))];
+
+            populateSelect('filter-type', types);
+            populateSelect('filter-difficulty', difficulties);
+            populateSelect('filter-extension', extensions);
+        }
+
+        function populateSelect(id, values) {
+            const select = document.getElementById(id);
+            values.sort().forEach(value => {
+                const option = document.createElement('option');
+                option.value = value;
+                option.textContent = value;
+                select.appendChild(option);
+            });
+
+            select.addEventListener('change', applyFilters);
+        }
+
+        // Appliquer les filtres
+        function applyFilters() {
+            const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+            const typeFilter = document.getElementById('filter-type').value;
+            const difficultyFilter = document.getElementById('filter-difficulty').value;
+            const extensionFilter = document.getElementById('filter-extension').value;
+
+            filteredMounts = allMounts.filter(mount => {
+                const matchSearch = !searchQuery || mount.nom.toLowerCase().includes(searchQuery);
+                const matchType = !typeFilter || mount.type === typeFilter;
+                const matchDifficulty = !difficultyFilter || mount.difficulte === difficultyFilter;
+                const matchExtension = !extensionFilter || mount.extension === extensionFilter;
+
+                return matchSearch && matchType && matchDifficulty && matchExtension;
+            });
+
+            currentPage = 1;
+            updateStats();
+            displayMounts();
+        }
+
+        // Réinitialiser les filtres
+        function resetFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('filter-type').value = '';
+            document.getElementById('filter-difficulty').value = '';
+            document.getElementById('filter-extension').value = '';
+            applyFilters();
+        }
+
+        // Mettre à jour les statistiques
+        function updateStats() {
+            const totalText = `${filteredMounts.length} monture(s) trouvée(s) sur ${allMounts.length} total`;
+            document.getElementById('total-mounts').textContent = totalText;
+        }
+
+        // Afficher les montures
+        function displayMounts() {
+            const container = document.getElementById('mounts-container');
+
+            if (filteredMounts.length === 0) {
+                container.innerHTML = '<div class="no-results">Aucune monture trouvée avec ces filtres</div>';
+                document.getElementById('pagination').style.display = 'none';
+                return;
+            }
+
+            const startIndex = (currentPage - 1) * mountsPerPage;
+            const endIndex = startIndex + mountsPerPage;
+            const mountsToDisplay = filteredMounts.slice(startIndex, endIndex);
+
+            const html = `
+                <div class="mounts-grid">
+                    ${mountsToDisplay.map(mount => createMountCard(mount)).join('')}
+                </div>
+            `;
+
+            container.innerHTML = html;
+            displayPagination();
+        }
+
+        // Créer une carte de monture
+        function createMountCard(mount) {
+            // Utiliser l'image principale si disponible, sinon l'icône
+            const displayImage = mount.image || mount.icon || '';
+            const iconImage = mount.icon || '';
+
+            return `
+                <div class="mount-card" onclick="window.open('${mount.url}', '_blank')">
+                    <div class="mount-image-container">
+                        <img class="mount-image" src="${displayImage}" alt="${mount.nom}"
+                             onerror="this.style.display='none'">
+                        ${iconImage ? `<img class="mount-icon" src="${iconImage}" alt="${mount.nom} icon" onerror="this.style.display='none'">` : ''}
+                    </div>
+                    <div class="mount-content">
+                        <div class="mount-name">${mount.nom}</div>
+                        <div class="mount-badges">
+                            ${mount.type ? `<span class="badge badge-type">${mount.type}</span>` : ''}
+                            ${mount.difficulte ? `<span class="badge badge-difficulty">${mount.difficulte}</span>` : ''}
+                            ${mount.extension ? `<span class="badge badge-extension">${mount.extension}</span>` : ''}
+                        </div>
+                        ${mount.description ? `<div class="mount-description">${mount.description}</div>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Afficher la pagination
+        function displayPagination() {
+            const totalPages = Math.ceil(filteredMounts.length / mountsPerPage);
+            const pagination = document.getElementById('pagination');
+
+            if (totalPages <= 1) {
+                pagination.style.display = 'none';
+                return;
+            }
+
+            pagination.style.display = 'flex';
+
+            let html = `
+                <button onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>
+                    ← Précédent
+                </button>
+                <span>Page ${currentPage} / ${totalPages}</span>
+                <button onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>
+                    Suivant →
+                </button>
+            `;
+
+            pagination.innerHTML = html;
+        }
+
+        // Changer de page
+        function changePage(page) {
+            const totalPages = Math.ceil(filteredMounts.length / mountsPerPage);
+            if (page < 1 || page > totalPages) return;
+
+            currentPage = page;
+            displayMounts();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Charger au démarrage
+        loadMounts();
+    </script>
+</body>
+</html>
